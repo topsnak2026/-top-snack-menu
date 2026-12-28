@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOP SNACK — Commandes</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;background:#111;color:#fff;margin:0;padding:20px}
+  h1{color:#ffd21f;margin:0 0 4px}
+  .sub{color:#bbb;margin-bottom:16px}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  button{background:#ffd21f;color:#111;border:0;border-radius:12px;padding:14px 20px;
+         font-size:17px;font-weight:900;cursor:pointer}
+  button.secondary{background:#2c2c2c;color:#fff;border:1px solid #555}
+  input{padding:13px;border-radius:12px;border:1px solid #555;background:#1c1c1c;color:#fff;font-size:15px}
+  #setup{display:none;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  #setup input{flex:1;min-width:260px}
+  #status{font-size:17px;margin-bottom:14px}
+  .ok{color:#7ee787}.err{color:#ff7b72}
+  .order{background:#1c1c1c;border:1px solid #3d3d3d;border-radius:14px;padding:14px;margin:10px 0}
+  .order b{color:#ffd21f}
+  .order .meta{color:#bbb;font-size:14px;margin-top:4px}
+  .order button{padding:9px 14px;font-size:14px;margin-top:10px}
+  #receipt{display:none}
+  @media print{
+    body{background:#fff;padding:0}
+    #app{display:none!important}
+    #receipt{display:block;width:72mm;margin:0 auto;color:#000;
+             font-family:"Courier New",monospace;font-size:13pt;line-height:1.35}
+    #receipt .title{text-align:center;font-family:Arial,sans-serif;font-weight:900;font-size:24pt}
+    #receipt .center{text-align:center}
+    #receipt .sep{border-top:2px dashed #000;margin:8px 0}
+    #receipt .big{text-align:center;font-weight:900;font-size:18pt}
+    #receipt .banner{background:#000;color:#fff;text-align:center;font-weight:900;
+                     font-size:16pt;padding:5px 0;margin:8px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #receipt .row{display:flex;justify-content:space-between;font-weight:700}
+    #receipt .total{display:flex;justify-content:space-between;font-weight:900;font-size:20pt}
+    #receipt #qr{display:flex;justify-content:center;margin:10px 0}
+    @page{size:80mm auto;margin:3mm}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>🍔 TOP SNACK — Commandes</h1>
+  <div class="sub">Les nouvelles commandes du site s'impriment automatiquement ici.</div>
+  <div class="bar">
+    <button id="startBtn">▶️ Démarrer (son + impression auto)</button>
+    <button id="testBtn" class="secondary">🧾 Imprimer un test</button>
+    <button id="setupBtn" class="secondary">⚙️ Réglages</button>
+  </div>
+  <div id="setup">
+    <input id="endpointInput" placeholder="Adresse du système de commandes (https://script.google.com/...)">
+    <input id="keyInput" placeholder="Clé du magasin">
+    <button id="saveSetup">Enregistrer</button>
+  </div>
+  <div id="status">En attente de démarrage…</div>
+  <div id="orders"></div>
+</div>
+<div id="receipt"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+let endpoint=params.get("endpoint")||localStorage.getItem("tsEndpoint")||"";
+let shopKey=params.get("key")||localStorage.getItem("tsKey")||"";
+if(params.get("endpoint"))localStorage.setItem("tsEndpoint",endpoint);
+if(params.get("key"))localStorage.setItem("tsKey",shopKey);
+
+let started=false, audioCtx=null, printing=false;
+const seen=new Set(), queue=[], history=[];
+
+function fmt(n){return Number(n||0).toFixed(2).replace(".",",");}
+function esc(t){return String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function beep(){
+  if(!audioCtx)return;
+  [880,880,1174].forEach((f,i)=>{
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.frequency.value=f;o.connect(g);g.connect(audioCtx.destination);
+    const t=audioCtx.currentTime+i*0.28;
+    g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.24);
+    o.start(t);o.stop(t+0.25);
+  });
+}
+
+function receiptHTML(o){
+  const d=new Date(o.createdAt||Date.now());
+  const date=d.toLocaleDateString("fr-BE"), time=d.toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});
+  const delivery=o.type==="Livraison";
+  let h=`<div class="title">TOP SNACK</div>
+    <div class="center">Rue Godfroid Kurth 109<br>1140 Evere<br>+32 496 96 96 28</div>
+    <div class="sep"></div>
+    <div class="big">COMMANDE #${esc(o.id)}</div>
+    <div class="row"><span>${date}</span><span>${time}</span></div>
+    <div class="banner">${delivery?">>> LIVRAISON <<<":">>> À EMPORTER <<<"}</div>
+    <div>Client : ${esc(o.name)}</div>
+    <div>Tél&nbsp;&nbsp;&nbsp;&nbsp;: ${esc(o.phone)}</div>`;
+  if(delivery&&o.address)h+=`<div>Adresse: ${esc(o.address)}</div>`;
+  h+=`<div class="sep"></div>`;
+  (o.items||[]).forEach(i=>{
+    h+=`<div class="row"><span>${esc(i.qty)}x ${esc(i.name)}</span><span>${fmt(i.qty*i.price)}</span></div>`;
+  });
+  if(o.sauce&&o.sauce!=="Aucune")h+=`<div>Sauce: ${esc(o.sauce)}</div>`;
+  h+=`<div class="sep"></div>
+      <div class="total"><span>TOTAL</span><span>${fmt(o.total)} €</span></div>`;
+  if(o.note)h+=`<div>Note: ${esc(o.note)}</div>`;
+  if(delivery){
+    h+=`<div class="sep"></div><div id="qr"></div>
+        <div class="center">Scannez pour l'itinéraire</div>`;
+  }
+  h+=`<div class="center">Bon appétit !</div>`;
+  return h;
+}
+
+function printOrder(o,done){
+  $("receipt").innerHTML=receiptHTML(o);
+  const qrEl=document.getElementById("qr");
+  if(qrEl){
+    const dest=(o.location&&o.location.lat!=null)
+      ? o.location.lat+","+o.location.lng
+      : encodeURIComponent(o.address||"");
+    new QRCode(qrEl,{text:"https://www.google.com/maps/dir/?api=1&destination="+dest,
+                     width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
+  }
+  setTimeout(()=>{window.print();setTimeout(done,600);},350);
+}
+
+function processQueue(){
+  if(printing||!queue.length)return;
+  printing=true;
+  const o=queue.shift();
+  beep();
+  printOrder(o,()=>{
+    markPrinted(o.id);
+    printing=false;
+    processQueue();
+  });
+}
+
+function markPrinted(id){
+  if(!endpoint)return;
+  const body=new URLSearchParams({action:"printed",id:String(id),key:shopKey});
+  fetch(endpoint,{method:"POST",mode:"no-cors",body}).catch(()=>{});
+}
+
+function renderHistory(){
+  $("orders").innerHTML=history.slice(0,20).map((o,i)=>`
+    <div class="order"><b>#${esc(o.id)}</b> — ${esc(o.type)} — ${fmt(o.total)} €
+      <div class="meta">${esc(o.name)} · ${esc(o.phone)}${o.address?" · "+esc(o.address):""}<br>
+      ${(o.items||[]).map(x=>esc(x.qty)+"x "+esc(x.name)).join(", ")}</div>
+      <button data-reprint="${i}">🖨️ Réimprimer</button>
+    </div>`).join("");
+  document.querySelectorAll("[data-reprint]").forEach(b=>{
+    b.onclick=()=>printOrder(history[Number(b.dataset.reprint)],()=>{});
+  });
+}
+
+function poll(){
+  if(!endpoint||!shopKey){
+    $("status").innerHTML='<span class="err">⚠️ Système non réglé : cliquez sur Réglages.</span>';
+    return;
+  }
+  const cb="tscb"+Date.now();
+  const script=document.createElement("script");
+  window[cb]=data=>{
+    delete window[cb];script.remove();
+    $("status").innerHTML='<span class="ok">🟢 Connecté — en attente de commandes…</span>';
+    (data.orders||[]).forEach(o=>{
+      if(seen.has(o.id))return;
+      seen.add(o.id);
+      history.unshift(o);
+      if(started&&!o.printed)queue.push(o);
+    });
+    renderHistory();
+    processQueue();
+  };
+  script.onerror=()=>{
+    delete window[cb];script.remove();
+    $("status").innerHTML='<span class="err">🔴 Connexion impossible, nouvel essai…</span>';
+  };
+  script.src=endpoint+"?action=list&key="+encodeURIComponent(shopKey)+"&callback="+cb;
+  document.body.appendChild(script);
+}
+
+$("startBtn").onclick=()=>{
+  started=true;
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  beep();
+  $("startBtn").textContent="✅ Actif — impression automatique";
+  poll();
+};
+$("testBtn").onclick=()=>{
+  printOrder({id:"TEST",createdAt:Date.now(),type:"Livraison",name:"Ahmed",
+    phone:"0470 12 34 56",address:"Rue de Genève 12, 1140 Evere",
+    location:{lat:50.873,lng:4.403},sauce:"Andalouse",note:"Sans oignon svp",
+    items:[{name:"Cheese Burger",qty:2,price:7},{name:"Frites Grande",qty:1,price:4.5},
+           {name:"Coca Original 500",qty:1,price:3}],total:21.5},()=>{});
+};
+$("setupBtn").onclick=()=>{
+  const s=$("setup");
+  s.style.display=s.style.display==="flex"?"none":"flex";
+  $("endpointInput").value=endpoint;$("keyInput").value=shopKey;
+};
+$("saveSetup").onclick=()=>{
+  endpoint=$("endpointInput").value.trim();shopKey=$("keyInput").value.trim();
+  localStorage.setItem("tsEndpoint",endpoint);localStorage.setItem("tsKey",shopKey);
+  $("setup").style.display="none";poll();
+};
+
+poll();
+setInterval(poll,4000);
+</script>
+</body>
+</html>
