@@ -67,6 +67,11 @@ main{max-width:920px}
  .controls button{width:36px;height:36px;font-size:21px}
  .qty{min-width:18px;font-size:16px}
 }
+
+.bread-choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.bread-choice button{background:#0d0d0d;color:#fff;border:1px solid #555;border-radius:999px;
+ padding:7px 11px;font-size:13px;font-weight:800;cursor:pointer}
+.bread-choice button.active{background:#ffd21f;color:#111;border-color:#ffd21f}
 </style>
 </head><body>
 
@@ -115,7 +120,7 @@ main{max-width:920px}
 // Each product card shows its own designed photo from a photo sheet in assets/.
 // A sheet is a grid of equal cells in menu order; cells are [sheetName, cellIndex].
 const photoSheets={
- "mitraillette":[6,3],"snacks":[4,4],"assiettes":[4,4],"box-frites":[3,2],
+ "mitraillette":[6,3],"durum":[6,3],"pain-turc":[6,3],"snacks":[4,4],"assiettes":[4,4],"box-frites":[3,2],
  "burgers-bicky":[4,2],"gyros-kapsalon":[4,3],"menu-tacos":[4,4],
  "desserts-salades-panini":[4,4],"sauces":[4,3],"supplements":[3,2],
  "boissons-remaining":[4,4],"drinks-main":[4,4],"cans-lipton-oasis-v2":[5,1],
@@ -157,11 +162,14 @@ const productPhotos={
  "PANINI":sheetCells("desserts-salades-panini",7,7),
  "BOISSONS":drinkCells
 };
-function productImageStyle(category,productIndex){
+const breadSheets={"Mitraillette":"mitraillette","Durum":"durum","Pain Turc":"pain-turc"};
+const breadChoice={};
+function productImageStyle(category,productIndex,bread){
  const cells=productPhotos[category];
  if(!cells)return null;
- const cell=cells[productIndex];
+ let cell=cells[productIndex];
  if(!cell)return null;
+ if(bread&&breadSheets[bread])cell=[breadSheets[bread],productIndex];
  const [sheet,cellIndex]=cell;
  const [cols,rows]=photoSheets[sheet];
  const col=cellIndex%cols,row=Math.floor(cellIndex/cols);
@@ -249,14 +257,14 @@ let ot=document.getElementById("orderType");ot.options[0].text=tx("pickup");ot.o
 const tabs=document.getElementById("tabs");tabs.innerHTML="";const all=document.createElement("button");all.textContent=tx("all");all.className=active===-1?"active":"";all.onclick=()=>{active=-1;render();};tabs.appendChild(all);
 menu.forEach((s,i)=>{let b=document.createElement("button");b.textContent=catName(s.category);b.className=active===i?"active":"";b.onclick=()=>{active=i;render();};tabs.appendChild(b);});
 const list=document.getElementById("products");list.innerHTML="";const q=document.getElementById("search").value.toLowerCase().trim();
-menu.forEach((s,ci)=>{if(active!==-1&&active!==ci)return;let items=s.products.filter(p=>!q||p[0].toLowerCase().includes(q)||prodName(p[0]).toLowerCase().includes(q));if(!items.length)return;let section=document.createElement("section");section.className="section";let h=document.createElement("h2");h.textContent=catName(s.category);section.appendChild(h);items.forEach(p=>{let pi=s.products.indexOf(p),idx=ci+"_"+pi;let row=document.createElement("div");row.className="product";let pic=document.createElement("div");pic.className="product-img";pic.setAttribute("role","img");pic.setAttribute("aria-label",prodName(p[0]));let picStyle=productImageStyle(s.category,pi);if(picStyle)Object.assign(pic.style,picStyle);let inf=document.createElement("div");inf.innerHTML="<div class=name></div><div class=price></div>";inf.querySelector(".name").textContent=prodName(p[0]);inf.querySelector(".price").textContent=fmt(p[1])+" €";let c=document.createElement("div");c.className="controls";let m=document.createElement("button");m.textContent="−";m.setAttribute("aria-label","− "+prodName(p[0]));m.onclick=()=>qty(idx,p,-1);let n=document.createElement("span");n.className="qty";n.textContent=cart[idx]?.qty||0;let a=document.createElement("button");a.textContent="+";a.setAttribute("aria-label","+ "+prodName(p[0]));a.onclick=()=>qty(idx,p,1);c.append(m,n,a);row.append(pic,inf,c);section.appendChild(row);});list.appendChild(section);});updateCart();renderReviews();}
-function qty(id,p,d){if(!openOrders){alert(tx("orderClosed"));return;}if(!cart[id])cart[id]={name:p[0],price:p[1],qty:0};cart[id].qty+=d;if(cart[id].qty<=0)delete cart[id];render();}
+menu.forEach((s,ci)=>{if(active!==-1&&active!==ci)return;let items=s.products.filter(p=>!q||p[0].toLowerCase().includes(q)||prodName(p[0]).toLowerCase().includes(q));if(!items.length)return;let section=document.createElement("section");section.className="section";let h=document.createElement("h2");h.textContent=catName(s.category);section.appendChild(h);items.forEach(p=>{let pi=s.products.indexOf(p),idx=ci+"_"+pi;let isBread=s.category==="MITRAILLETTE / DURUM / PAIN TURC";let bread=isBread?(breadChoice[idx]||"Mitraillette"):null;let cartId=isBread?idx+"_"+bread:idx;let row=document.createElement("div");row.className="product";let pic=document.createElement("div");pic.className="product-img";pic.setAttribute("role","img");pic.setAttribute("aria-label",prodName(p[0]));let picStyle=productImageStyle(s.category,pi,bread);if(picStyle)Object.assign(pic.style,picStyle);let inf=document.createElement("div");inf.innerHTML="<div class=name></div><div class=price></div>";inf.querySelector(".name").textContent=prodName(p[0]);inf.querySelector(".price").textContent=fmt(p[1])+" €";if(isBread){let bc=document.createElement("div");bc.className="bread-choice";["Mitraillette","Durum","Pain Turc"].forEach(bn=>{let bb=document.createElement("button");bb.type="button";bb.textContent=bn;bb.className=bn===bread?"active":"";bb.onclick=()=>{breadChoice[idx]=bn;render();};bc.appendChild(bb);});inf.appendChild(bc);}let c=document.createElement("div");c.className="controls";let m=document.createElement("button");m.textContent="−";m.setAttribute("aria-label","− "+prodName(p[0]));m.onclick=()=>qty(cartId,p,-1,bread);let n=document.createElement("span");n.className="qty";n.textContent=cart[cartId]?.qty||0;let a=document.createElement("button");a.textContent="+";a.setAttribute("aria-label","+ "+prodName(p[0]));a.onclick=()=>qty(cartId,p,1,bread);c.append(m,n,a);row.append(pic,inf,c);section.appendChild(row);});list.appendChild(section);});updateCart();renderReviews();}
+function qty(id,p,d,variant){if(!openOrders){alert(tx("orderClosed"));return;}if(!cart[id])cart[id]={name:p[0],price:p[1],qty:0,variant:variant||null};cart[id].qty+=d;if(cart[id].qty<=0)delete cart[id];render();}
 function updateCart(){let count=0,total=0;Object.values(cart).forEach(i=>{count+=i.qty;total+=i.qty*i.price;});document.getElementById("count").textContent=count;document.getElementById("sum").textContent=fmt(total);document.getElementById("modalTotal").textContent=fmt(total);}
 function renderReviews(){let box=document.getElementById("reviews");box.innerHTML="";let rs=[];try{rs=JSON.parse(localStorage.getItem("topSnackReviews")||"[]");}catch{}rs.slice().reverse().forEach(r=>{let d=document.createElement("div");d.className="review";d.innerHTML="<strong></strong><div class=stars></div><p></p>";d.querySelector("strong").textContent=r.name;d.querySelector(".stars").textContent="★".repeat(r.rating)+"☆".repeat(5-r.rating);d.querySelector("p").textContent=r.comment;box.appendChild(d);});}
 document.getElementById("reviewForm").onsubmit=e=>{e.preventDefault();let r=JSON.parse(localStorage.getItem("topSnackReviews")||"[]");r.push({name:document.getElementById("reviewName").value.trim(),rating:+document.getElementById("rating").value,comment:document.getElementById("reviewText").value.trim()});localStorage.setItem("topSnackReviews",JSON.stringify(r));e.target.reset();renderReviews();};
 document.getElementById("cartButton").onclick=()=>{renderCart();document.getElementById("cartModal").style.display="block";};document.getElementById("closeCart").onclick=()=>document.getElementById("cartModal").style.display="none";
 document.getElementById("orderType").onchange=()=>document.getElementById("addressWrap").classList.toggle("hidden",document.getElementById("orderType").value!==document.getElementById("orderType").options[1].value);
-function renderCart(){let box=document.getElementById("cartItems");box.innerHTML="";let total=0;if(!Object.keys(cart).length){box.textContent=tx("empty");}Object.values(cart).forEach(i=>{let r=document.createElement("div");r.className="cartline";r.textContent=i.qty+" × "+prodName(i.name)+" — "+fmt(i.qty*i.price)+" €";box.appendChild(r);total+=i.qty*i.price;});document.getElementById("modalTotal").textContent=fmt(total);}
+function renderCart(){let box=document.getElementById("cartItems");box.innerHTML="";let total=0;if(!Object.keys(cart).length){box.textContent=tx("empty");}Object.values(cart).forEach(i=>{let r=document.createElement("div");r.className="cartline";r.textContent=i.qty+" × "+prodName(i.name)+(i.variant?" — "+i.variant:"")+" — "+fmt(i.qty*i.price)+" €";box.appendChild(r);total+=i.qty*i.price;});document.getElementById("modalTotal").textContent=fmt(total);}
 
 // Order system: sends the order to the shop (auto-print) in addition to WhatsApp.
 // ORDER_ENDPOINT is set once the shop backend is deployed; empty = WhatsApp only.
@@ -294,7 +302,7 @@ function submitOrderToShop(order){
  }catch(e){}
 }
 
-document.getElementById("send").onclick=()=>{if(!openOrders){alert(tx("orderClosed"));return;}let items=Object.values(cart);if(!items.length){alert(tx("empty"));return;}let name=document.getElementById("custName").value.trim(),phone=document.getElementById("custPhone").value.trim(),type=document.getElementById("orderType").value,address=document.getElementById("address").value.trim(),sauce=document.getElementById("sauce").value,note=document.getElementById("note").value.trim();if(!name||!phone){alert("Veuillez saisir votre nom et téléphone.");return;}if(type===document.getElementById("orderType").options[1].value&&!address){alert("Veuillez saisir l'adresse.");return;}let msg="🍔 TOP SNACK - COMMANDE\\n👤 "+name+"\\n📞 "+phone+"\\n📦 "+type+(type===document.getElementById("orderType").options[1].value?"\\n📍 "+address:"")+"\\n\\n";let total=0;items.forEach(i=>{let s=i.qty*i.price;total+=s;msg+=i.name+" × "+i.qty+" = "+fmt(s)+" €\\n";});msg+="\\nSauce: "+sauce+"\\n"+(note?"Note: "+note+"\\n":"")+"\\nTOTAL: "+fmt(total)+" €";let isDelivery=type===document.getElementById("orderType").options[1].value;if(isDelivery&&custLocation)msg+="\\n🗺️ https://www.google.com/maps/dir/?api=1&destination="+custLocation.lat+","+custLocation.lng;submitOrderToShop({name:name,phone:phone,type:isDelivery?"Livraison":"À emporter",address:isDelivery?address:"",location:isDelivery?custLocation:null,sauce:sauce,note:note,items:items.map(i=>({name:i.name,qty:i.qty,price:i.price})),total:total,lang:lang});window.open("https://wa.me/32496969628?text="+encodeURIComponent(msg),"_blank");};
+document.getElementById("send").onclick=()=>{if(!openOrders){alert(tx("orderClosed"));return;}let items=Object.values(cart);if(!items.length){alert(tx("empty"));return;}let name=document.getElementById("custName").value.trim(),phone=document.getElementById("custPhone").value.trim(),type=document.getElementById("orderType").value,address=document.getElementById("address").value.trim(),sauce=document.getElementById("sauce").value,note=document.getElementById("note").value.trim();if(!name||!phone){alert("Veuillez saisir votre nom et téléphone.");return;}if(type===document.getElementById("orderType").options[1].value&&!address){alert("Veuillez saisir l'adresse.");return;}let msg="🍔 TOP SNACK - COMMANDE\\n👤 "+name+"\\n📞 "+phone+"\\n📦 "+type+(type===document.getElementById("orderType").options[1].value?"\\n📍 "+address:"")+"\\n\\n";let total=0;items.forEach(i=>{let s=i.qty*i.price;total+=s;msg+=i.name+(i.variant?" — "+i.variant:"")+" × "+i.qty+" = "+fmt(s)+" €\\n";});msg+="\\nSauce: "+sauce+"\\n"+(note?"Note: "+note+"\\n":"")+"\\nTOTAL: "+fmt(total)+" €";let isDelivery=type===document.getElementById("orderType").options[1].value;if(isDelivery&&custLocation)msg+="\\n🗺️ https://www.google.com/maps/dir/?api=1&destination="+custLocation.lat+","+custLocation.lng;submitOrderToShop({name:name,phone:phone,type:isDelivery?"Livraison":"À emporter",address:isDelivery?address:"",location:isDelivery?custLocation:null,sauce:sauce,note:note,items:items.map(i=>({name:i.name+(i.variant?" — "+i.variant:""),qty:i.qty,price:i.price})),total:total,lang:lang});window.open("https://wa.me/32496969628?text="+encodeURIComponent(msg),"_blank");};
 document.getElementById("clear").onclick=()=>{cart={};render();renderCart();};
 document.getElementById("adminOpen").onclick=()=>{let p=prompt("Mot de passe administrateur");if(p==="TOPSNACK-Admin-7429!Evere"){document.getElementById("adminPanel").classList.remove("hidden");adminUpdate();}else if(p!==null)alert("Mot de passe incorrect");};
 function adminUpdate(){document.getElementById("adminState").textContent=openOrders?tx("orderOpen"):tx("orderClosed");document.getElementById("toggleOrder").textContent=openOrders?"🔴 Fermer les commandes":"🟢 Ouvrir les commandes";}
