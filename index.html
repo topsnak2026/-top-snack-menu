@@ -43,6 +43,30 @@ html[dir="rtl"] body{direction:rtl}html[dir="rtl"] .language-toggle,html[dir="rt
 @keyframes introText{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#brandIntro::before,#brandIntro::after,.intro-content,.intro-burger,.intro-tagline{animation:none!important}.intro-tagline{opacity:1}}
 
+
+/* Product cards: each item with its own photo, price and +/- controls */
+main{max-width:920px}
+.tabs{position:sticky;top:0;z-index:25;background:#111;padding:10px 0}
+.tabs button{border-radius:999px;padding:11px 16px}
+.section h2{font-size:24px;letter-spacing:.3px}
+.product{display:grid;grid-template-columns:118px minmax(0,1fr) auto;align-items:center;gap:14px;background:linear-gradient(135deg,#242424,#161616);border:1px solid #3d3d3d;border-radius:17px;padding:10px;margin:10px 0;box-shadow:0 6px 18px #0007}
+.product-img{width:118px;height:97px;border-radius:13px;background-color:#0d0d0d;background-repeat:no-repeat;border:1px solid #4a4a4a}
+.product .name{font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.product .price{font-size:20px;font-weight:900;margin-top:7px}
+.controls{background:#0d0d0d;border:1px solid #4a4a4a;border-radius:999px;padding:4px;gap:6px}
+.controls button{width:42px;height:42px;border-radius:50%;font-size:24px;line-height:1}
+.controls button:first-child{background:#2c2c2c;color:#fff}
+.qty{min-width:24px;font-weight:900;font-size:17px}
+.cartbtn{border-radius:16px;box-shadow:0 8px 24px #0009}
+@media(max-width:560px){
+ main{padding:12px}
+ .product{grid-template-columns:92px minmax(0,1fr) auto;gap:10px;padding:8px;border-radius:15px}
+ .product-img{width:92px;height:76px;border-radius:11px}
+ .product .name{font-size:16px}
+ .product .price{font-size:18px}
+ .controls button{width:36px;height:36px;font-size:21px}
+ .qty{min-width:18px;font-size:16px}
+}
 </style>
 </head><body>
 
@@ -58,9 +82,7 @@ html[dir="rtl"] body{direction:rtl}html[dir="rtl"] .language-toggle,html[dir="rt
 <header><div class="logo"><span style="display:inline-block;border:3px solid var(--y);border-radius:50%;padding:8px 14px;margin-bottom:8px;box-shadow:0 0 18px #ffd21f55">🍔</span><br><span style="letter-spacing:3px">TOP <span style="color:#fff">SNACK</span></span><div style="font-size:12px;letter-spacing:4px;color:#fff;margin-top:5px">FAST • FRESH • DELICIOUS</div></div><div class="halal-badge" aria-label="HALAL - حلال"><span class="halal-dot"></span><span lang="en">HALAL</span><span aria-hidden="true">|</span><span lang="ar">حَلَال</span></div><p>Rue Godfroid Kurth 109 — 1140 Evere</p><p>📞 +32 496 96 96 28</p></header>
 <main>
 <div class="notice" id="welcome">Bienvenue chez TOP SNACK !</div><div class="clock" id="clock"></div><section class="newyear-box" aria-label="Compte à rebours du Nouvel An"><div class="newyear-title">🎆 NOUVEL AN 2027 🎆</div><div class="newyear-subtitle">Compte à rebours jusqu’au 1er janvier 2027</div><div class="countdown" id="newYearCountdown"><div class="countdown-unit"><span class="countdown-number" id="nyDays">00</span><span class="countdown-label">JOURS</span></div><div class="countdown-unit"><span class="countdown-number" id="nyHours">00</span><span class="countdown-label">HEURES</span></div><div class="countdown-unit"><span class="countdown-number" id="nyMinutes">00</span><span class="countdown-label">MINUTES</span></div><div class="countdown-unit"><span class="countdown-number" id="nySeconds">00</span><span class="countdown-label">SECONDES</span></div></div></section>
-<h2 id="galleryHeading">📸 Notre album</h2><div class="small" id="galleryNote">Après avoir consulté l’album, descendez pour choisir vos plats.</div>
-<div class="gallery" id="gallery"></div>
-<div style="text-align:center;margin:18px 0"><a href="#admin" style="display:inline-block;background:#ffd21f;color:#111;text-decoration:none;font-weight:900;padding:12px 20px;border-radius:12px;border:2px solid #fff" id="adminJump">⚙️ PANEL DE GESTION</a></div><h2 id="menuHeading">📋 Notre menu</h2>
+<h2 id="menuHeading">📋 Notre menu</h2>
 <div class="toolbar"><div class="language" id="languagePicker">
 <button type="button" class="language-toggle" id="languageToggle" aria-haspopup="true" aria-expanded="false"><span id="currentFlag">🇫🇷</span><span id="currentLanguage">Français</span>　⌄</button>
 <div class="language-menu hidden" id="languageMenu">
@@ -74,6 +96,7 @@ html[dir="rtl"] body{direction:rtl}html[dir="rtl"] .language-toggle,html[dir="rt
 </div></div></div>
 <input id="search" class="search" placeholder="🔎 Rechercher..." autocomplete="off">
 <div class="tabs" id="tabs"></div><div id="products"></div>
+<div style="text-align:center;margin:18px 0"><a href="#admin" style="display:inline-block;background:#ffd21f;color:#111;text-decoration:none;font-weight:900;padding:12px 20px;border-radius:12px;border:2px solid #fff" id="adminJump">⚙️ PANEL DE GESTION</a></div>
 <div id="orderStatus" class="notice"></div>
 <section><h2 id="reviewsHeading">⭐ Avis clients</h2><p id="reviewsIntro">Votre avis compte !</p>
 <form id="reviewForm"><input id="reviewName" maxlength="50" required placeholder="Votre nom"><select id="rating"><option value="5">★★★★★ — 5</option><option value="4">★★★★☆ — 4</option><option value="3">★★★☆☆ — 3</option><option value="2">★★☆☆☆ — 2</option><option value="1">★☆☆☆☆ — 1</option></select><textarea id="reviewText" maxlength="500" rows="3" required placeholder="Votre commentaire"></textarea><button class="action primary" type="submit" id="reviewSubmit">Envoyer mon avis</button></form>
@@ -88,8 +111,71 @@ html[dir="rtl"] body{direction:rtl}html[dir="rtl"] .language-toggle,html[dir="rt
 <select id="sauce"><option value="Aucune">Sauce : aucune</option><option>Andalouse</option><option>Samouraï</option><option>Algérienne</option><option>Aïoli</option><option>Ketchup</option><option>Mayonnaise</option><option>Brasil</option><option>Cocktail</option><option>Barbecue</option><option>Pitta</option><option>Tartare</option></select>
 <textarea id="note" rows="3" placeholder="Note ou suppléments"></textarea><button class="action wa" id="send">📲 ENVOYER SUR WHATSAPP</button><button class="action danger" id="clear">Vider le panier</button><button class="action close" id="closeCart">Fermer</button></div></div>
 <script>
-const photos=["IMG_1183.jpeg","IMG_1174.jpeg","IMG_1172.jpeg","IMG_1176.jpeg","IMG_1173.jpeg","IMG_1168.jpeg","IMG_1179.jpeg","IMG_1178.jpeg","IMG_1182.jpeg","IMG_1175.jpeg","IMG_1181.jpeg","IMG_1180.jpeg","IMG_1171.jpeg","IMG_1169.jpeg","IMG_1170.jpeg","IMG_1177.jpeg","IMG_1167.jpeg","03FA716C-DE58-4084-8661-3E373E2B2A38.png"];
-const gallery=document.getElementById("gallery");photos.forEach(src=>{const im=document.createElement("img");im.src="./"+src;im.alt="TOP SNACK";im.loading="lazy";im.onerror=()=>{im.style.display="none"};gallery.appendChild(im);});
+
+// Each product card shows its own photo, cropped from the matching menu poster.
+// A cell is [cropX %, cropWidth %, cropCenterY %] on that poster's image.
+function gridCells(x,y,w,h,cols,rows,count,cropW,cyf=0.58){
+ const cw=w/cols,ch=h/rows,cells=[];
+ for(let i=0;i<count;i++){
+  const col=i%cols,row=Math.floor(i/cols);
+  cells.push([x+col*cw+(cw-cropW)/2,cropW,y+row*ch+ch*cyf]);
+ }
+ return cells;
+}
+function listCells(x,cropW,startY,step,count){
+ return Array.from({length:count},(_,i)=>[x,cropW,startY+i*step]);
+}
+const drinkRow1=gridCells(1,13.5,98,14.5,4,1,4,20,0.60);
+const drinkRow2=gridCells(1,29,98,14.5,4,1,4,20,0.60);
+const drinkRow3=gridCells(1,44.5,98,15,5,1,5,16,0.60);
+const drinkRow4=gridCells(1,60.5,98,15,6,1,6,13.5,0.60);
+const drinkRow5=gridCells(1,76.5,98,15,5,1,5,16,0.60);
+const drinkCells=[
+ ...drinkRow1,
+ drinkRow2[0],
+ [25.5,11,37.8],[32.5,11,37.8],[39.5,11,37.8],
+ drinkRow2[2],drinkRow2[3],
+ ...drinkRow3,
+ drinkRow4[0],drinkRow4[1],drinkRow4[2],drinkRow4[3],drinkRow4[4],
+ [82.5,9,69.8],[88.5,9,69.8],
+ [1.5,10,85.8],[7.5,10,85.8],[12.5,10,85.8],
+ drinkRow5[1],drinkRow5[2],drinkRow5[3],drinkRow5[4]
+];
+const productPosters={
+ "MITRAILLETTE / DURUM / PAIN TURC":{src:"IMG_1183.jpeg",aspect:0.666,cells:[...listCells(3,13.5,36.8,7.4,6),...listCells(53.5,10,35.5,5,12)]},
+ "SNACKS":{src:"IMG_1174.jpeg",aspect:0.666,cells:[...listCells(3,16,24.8,8.56,8),...listCells(52,16,24.8,8.56,8)]},
+ "ASSIETTES":{src:"IMG_1182.jpeg",aspect:0.666,cells:[...listCells(2.5,17,23.5,10.07,7),...listCells(51.5,17,22.9,8.8,8)]},
+ "BOX":{src:"IMG_1181.jpeg",aspect:0.666,cells:[[10,35,45],[8,35,78]]},
+ "FRITES":{src:"IMG_1180.jpeg",aspect:0.666,cells:[[8,28,33],[5,32,57],[8,28,80]]},
+ "BURGERS":{src:"IMG_1179.jpeg",aspect:0.666,cells:gridCells(2,23,96,63,2,2,4,38,0.62)},
+ "BICKY":{src:"IMG_1178.jpeg",aspect:0.666,cells:gridCells(2,24,96,62,2,2,4,38,0.62)},
+ "GYROS":{src:"IMG_1176.jpeg",aspect:0.952,cells:[...gridCells(1,21,98,36,3,1,3,29,0.62),...gridCells(10,59,80,36,2,1,2,34,0.62)]},
+ "KAPSALON":{src:"IMG_1175.jpeg",aspect:0.952,cells:gridCells(1,24,98,68,3,2,6,29,0.62)},
+ "MENU":{src:"IMG_1173.jpeg",aspect:0.666,cells:[...gridCells(2.5,16.5,95,57,2,3,6,38,0.62),[27,42,82]]},
+ "TACOS":{src:"IMG_1172.jpeg",aspect:0.666,cells:gridCells(2,13.5,96,83,2,4,8,36,0.62)},
+ "DESSERTS":{src:"IMG_1171.jpeg",aspect:1.2,cells:gridCells(1.5,25,97,73,3,1,3,29,0.58)},
+ "SAUCES":{src:"IMG_1177.jpeg",aspect:0.666,cells:gridCells(1.5,18,97,72,4,3,12,20,0.56)},
+ "SUPPLEMENTS":{src:"IMG_1170.jpeg",aspect:0.952,cells:gridCells(1.5,20,97,72,3,2,6,29,0.62)},
+ "SALADES":{src:"IMG_1169.jpeg",aspect:1.094,cells:gridCells(1.5,23,97,74,2,2,4,42,0.60)},
+ "PANINI":{src:"IMG_1168.jpeg",aspect:0.952,cells:[...gridCells(1.5,20,97,51,3,2,6,29,0.62),[4,40,84]]},
+ "BOISSONS":{src:"IMG_1167.jpeg",aspect:0.666,cells:drinkCells}
+};
+function productImageStyle(category,productIndex){
+ const poster=productPosters[category];
+ if(!poster)return null;
+ const cell=poster.cells[productIndex];
+ if(!cell)return null;
+ const [x,w,cy]=cell;
+ const containerAspect=118/97;
+ const visibleH=poster.aspect*w/containerAspect;
+ const posX=w>=100?0:(x/(100-w))*100;
+ const posY=visibleH>=100?50:Math.max(0,Math.min(100,((cy-visibleH/2)/(100-visibleH))*100));
+ return {
+  backgroundImage:`url("./${poster.src}")`,
+  backgroundSize:`${10000/w}% auto`,
+  backgroundPosition:`${posX}% ${posY}%`
+ };
+}
 const menu=[
 {category:"MITRAILLETTE / DURUM / PAIN TURC",products:[["PITTA",7.5],["POULET",7.5],["KOFTE",7.5],["FALAFEL",7.5],["MIXTE",8],["BOEUF",8],["HAMBURGER",7],["FRICADELLE",7],["BOULETTE",7],["MEXICANO",7],["POULYCROQ",7.5],["CHIX FINGERS",7.5],["MERGUEZ",7.5],["ADANA",7.5],["BROCH.CABILLAUD",7.5],["BROCH.DINDE",7.5],["BROCH.BOEUF",8],["BROCH.POULET",8]]},
 {category:"SNACKS",products:[["Hamburger",3],["Fricadelle",3],["Boulette",3.5],["Mexicano",3.5],["Poulycroq",3.5],["Chix Fingers",3.5],["Mini Loempia",3.5],["Croquette Fromage",3],["Broch.Cabillaud",3.5],["Broch.Dinde",3.5],["Broch.Boeuf",4],["Broch.Pilons Poulet",4.5],["Broch.Poulet",4.5],["Tenders",4],["Nuggets",4],["Wings",4]]},
@@ -133,7 +219,7 @@ fa:{"POULET":"مرغ","BOEUF":"گوشت گاو","FRICADELLE":"فریکادل","F
 };
 const languageMeta={fr:["🇫🇷","Français"],nl:["🇳🇱","Nederlands"],en:["🇬🇧","English"],tr:["🇹🇷","Türkçe"],km:["","Kurdî (Kurmancî)"],ar:["🇸🇦","العربية"],fa:["🇮🇷","فارسی"]};
 let lang="fr",active=-1,cart={},openOrders=localStorage.getItem("topSnackOpen")!=="false";
-const fmt=n=>Number(n).toFixed(2);const tx=k=>(tr[lang]||tr.fr)[k]||k;
+const fmt=n=>Number(n).toFixed(2).replace(".",",");const tx=k=>(tr[lang]||tr.fr)[k]||k;
 function clock(){document.getElementById("clock").textContent=new Date().toLocaleString(lang==="fa"?"fa-IR":lang==="ar"?"ar":lang==="tr"?"tr-TR":lang==="nl"?"nl-BE":lang==="en"?"en-GB":"fr-BE",{weekday:"long",hour:"2-digit",minute:"2-digit",second:"2-digit"});}setInterval(clock,1000);clock();
 // Compte à rebours jusqu'au Nouvel An 2027 (heure locale du visiteur).
 function updateNewYearCountdown(){
@@ -163,12 +249,12 @@ document.addEventListener("click",e=>{if(!document.getElementById("languagePicke
 document.getElementById("search").oninput=render;
 function catName(n){return (categoryNames[lang]||{})[n]||n;}function prodName(n){return (translationsProduct[lang]||{})[n]||n;}
 function render(){document.getElementById("welcome").textContent=tx("welcome");document.getElementById("search").placeholder=tx("search");document.getElementById("reviewsHeading").textContent="⭐ "+tx("reviews");document.getElementById("reviewsIntro").textContent=tx("reviewIntro");document.getElementById("orderStatus").textContent=openOrders?tx("orderOpen"):tx("orderClosed");
-document.getElementById("galleryHeading").textContent=tx("gallery");document.getElementById("galleryNote").textContent=tx("galleryNote");document.getElementById("menuHeading").textContent=tx("menu");document.getElementById("adminJump").textContent=tx("panel");document.getElementById("adminHeading").textContent=tx("admin");document.getElementById("adminOpen").textContent=tx("adminOpen");document.getElementById("adminClose").textContent=tx("adminClose");document.getElementById("reviewName").placeholder=tx("reviewName");document.getElementById("reviewText").placeholder=tx("reviewText");document.getElementById("reviewSubmit").textContent=tx("reviewSend");document.getElementById("reviewStorage").textContent=tx("local");document.getElementById("cartLabel").textContent=tx("cart");document.getElementById("cartHeading").textContent="🛒 "+tx("cart");document.getElementById("totalLabel").textContent=tx("total");document.getElementById("custName").placeholder=tx("name");document.getElementById("custPhone").placeholder=tx("phone");document.getElementById("address").placeholder=tx("address");document.getElementById("note").placeholder=tx("note");document.getElementById("send").textContent=tx("send");document.getElementById("clear").textContent=tx("clear");document.getElementById("closeCart").textContent=tx("adminClose");
+document.getElementById("menuHeading").textContent=tx("menu");document.getElementById("adminJump").textContent=tx("panel");document.getElementById("adminHeading").textContent=tx("admin");document.getElementById("adminOpen").textContent=tx("adminOpen");document.getElementById("adminClose").textContent=tx("adminClose");document.getElementById("reviewName").placeholder=tx("reviewName");document.getElementById("reviewText").placeholder=tx("reviewText");document.getElementById("reviewSubmit").textContent=tx("reviewSend");document.getElementById("reviewStorage").textContent=tx("local");document.getElementById("cartLabel").textContent=tx("cart");document.getElementById("cartHeading").textContent="🛒 "+tx("cart");document.getElementById("totalLabel").textContent=tx("total");document.getElementById("custName").placeholder=tx("name");document.getElementById("custPhone").placeholder=tx("phone");document.getElementById("address").placeholder=tx("address");document.getElementById("note").placeholder=tx("note");document.getElementById("send").textContent=tx("send");document.getElementById("clear").textContent=tx("clear");document.getElementById("closeCart").textContent=tx("adminClose");
 let ot=document.getElementById("orderType");ot.options[0].text=tx("pickup");ot.options[1].text=tx("delivery");let sauce=document.getElementById("sauce");sauce.options[0].text=tx("sauce");
 const tabs=document.getElementById("tabs");tabs.innerHTML="";const all=document.createElement("button");all.textContent=tx("all");all.className=active===-1?"active":"";all.onclick=()=>{active=-1;render();};tabs.appendChild(all);
 menu.forEach((s,i)=>{let b=document.createElement("button");b.textContent=catName(s.category);b.className=active===i?"active":"";b.onclick=()=>{active=i;render();};tabs.appendChild(b);});
 const list=document.getElementById("products");list.innerHTML="";const q=document.getElementById("search").value.toLowerCase().trim();
-menu.forEach((s,ci)=>{if(active!==-1&&active!==ci)return;let items=s.products.filter(p=>!q||p[0].toLowerCase().includes(q)||prodName(p[0]).toLowerCase().includes(q));if(!items.length)return;let section=document.createElement("section");section.className="section";let h=document.createElement("h2");h.textContent=catName(s.category);section.appendChild(h);items.forEach(p=>{let pi=s.products.indexOf(p),idx=ci+"_"+pi;let row=document.createElement("div");row.className="product";let inf=document.createElement("div");inf.innerHTML="<div class=name></div><div class=price></div>";inf.querySelector(".name").textContent=prodName(p[0]);inf.querySelector(".price").textContent=fmt(p[1])+" €";let c=document.createElement("div");c.className="controls";let m=document.createElement("button");m.textContent="−";m.onclick=()=>qty(idx,p,-1);let n=document.createElement("span");n.className="qty";n.textContent=cart[idx]?.qty||0;let a=document.createElement("button");a.textContent="+";a.onclick=()=>qty(idx,p,1);c.append(m,n,a);row.append(inf,c);section.appendChild(row);});list.appendChild(section);});updateCart();renderReviews();}
+menu.forEach((s,ci)=>{if(active!==-1&&active!==ci)return;let items=s.products.filter(p=>!q||p[0].toLowerCase().includes(q)||prodName(p[0]).toLowerCase().includes(q));if(!items.length)return;let section=document.createElement("section");section.className="section";let h=document.createElement("h2");h.textContent=catName(s.category);section.appendChild(h);items.forEach(p=>{let pi=s.products.indexOf(p),idx=ci+"_"+pi;let row=document.createElement("div");row.className="product";let pic=document.createElement("div");pic.className="product-img";pic.setAttribute("role","img");pic.setAttribute("aria-label",prodName(p[0]));let picStyle=productImageStyle(s.category,pi);if(picStyle)Object.assign(pic.style,picStyle);let inf=document.createElement("div");inf.innerHTML="<div class=name></div><div class=price></div>";inf.querySelector(".name").textContent=prodName(p[0]);inf.querySelector(".price").textContent=fmt(p[1])+" €";let c=document.createElement("div");c.className="controls";let m=document.createElement("button");m.textContent="−";m.setAttribute("aria-label","− "+prodName(p[0]));m.onclick=()=>qty(idx,p,-1);let n=document.createElement("span");n.className="qty";n.textContent=cart[idx]?.qty||0;let a=document.createElement("button");a.textContent="+";a.setAttribute("aria-label","+ "+prodName(p[0]));a.onclick=()=>qty(idx,p,1);c.append(m,n,a);row.append(pic,inf,c);section.appendChild(row);});list.appendChild(section);});updateCart();renderReviews();}
 function qty(id,p,d){if(!openOrders){alert(tx("orderClosed"));return;}if(!cart[id])cart[id]={name:p[0],price:p[1],qty:0};cart[id].qty+=d;if(cart[id].qty<=0)delete cart[id];render();}
 function updateCart(){let count=0,total=0;Object.values(cart).forEach(i=>{count+=i.qty;total+=i.qty*i.price;});document.getElementById("count").textContent=count;document.getElementById("sum").textContent=fmt(total);document.getElementById("modalTotal").textContent=fmt(total);}
 function renderReviews(){let box=document.getElementById("reviews");box.innerHTML="";let rs=[];try{rs=JSON.parse(localStorage.getItem("topSnackReviews")||"[]");}catch{}rs.slice().reverse().forEach(r=>{let d=document.createElement("div");d.className="review";d.innerHTML="<strong></strong><div class=stars></div><p></p>";d.querySelector("strong").textContent=r.name;d.querySelector(".stars").textContent="★".repeat(r.rating)+"☆".repeat(5-r.rating);d.querySelector("p").textContent=r.comment;box.appendChild(d);});}
