@@ -46,7 +46,7 @@
   <h1>🍔 TOP SNACK — Commandes</h1>
   <div class="sub">Les nouvelles commandes du site s'impriment automatiquement ici.</div>
   <div class="bar">
-    <button id="startBtn">▶️ Démarrer (son + impression auto)</button>
+    <button id="startBtn">🔊 Activer le son (impression auto déjà active)</button>
     <button id="testBtn" class="secondary">🧾 Imprimer un test</button>
     <button id="setupBtn" class="secondary">⚙️ Réglages</button>
   </div>
@@ -78,7 +78,7 @@ if(!endpoint){
   }).catch(()=>{});
 }
 
-let started=false, audioCtx=null, printing=false;
+let started=true, audioCtx=null, printing=false, firstPoll=true;
 const seen=new Set(), queue=[], history=[];
 
 function fmt(n){return Number(n||0).toFixed(2).replace(".",",");}
@@ -200,8 +200,9 @@ function poll(){
       if(seen.has(o.id))return;
       seen.add(o.id);
       history.unshift(o);
-      if(started&&!o.printed)queue.push(o);
+      if(started&&!firstPoll&&!o.printed)queue.push(o);
     });
+    firstPoll=false;
     renderHistory();
     processQueue();
   };
@@ -218,7 +219,7 @@ $("startBtn").onclick=()=>{
   audioCtx=new (window.AudioContext||window.webkitAudioContext)();
   if(audioCtx.resume)audioCtx.resume();
   beep();
-  $("startBtn").textContent="✅ Actif — impression automatique";
+  $("startBtn").textContent="✅ Son + impression automatique actifs";
   poll();
 };
 $("testBtn").onclick=()=>{
@@ -238,6 +239,15 @@ $("saveSetup").onclick=()=>{
   localStorage.setItem("tsEndpoint",endpoint);localStorage.setItem("tsKey",shopKey);
   $("setup").style.display="none";poll();
 };
+
+
+// Keep the shop PC awake so auto-print never switches itself off.
+async function keepAwake(){
+  try{ if(navigator.wakeLock) await navigator.wakeLock.request("screen"); }catch(e){}
+}
+keepAwake();
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") keepAwake(); });
+setInterval(keepAwake,60000);
 
 poll();
 setInterval(poll,4000);
