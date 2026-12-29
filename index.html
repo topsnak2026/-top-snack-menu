@@ -83,7 +83,7 @@ main{max-width:920px}
  padding:7px 11px;font-size:13px;font-weight:800;cursor:pointer}
 .bread-choice button.active{background:#ffd21f;color:#111;border-color:#ffd21f}
 </style>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-26QRYFHKDG"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-26QRYFHKDG');</script></head><body>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-26QRYFHKDG"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-26QRYFHKDG');</script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffd400"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TOP SNACK"><link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAD9UlEQVR4nO3dPXIUZxSGUXCxARE7ZBsEZCyFlJU49VKcEbANQmLYAsFUqboYv7Y0uvf76TknZyTdfnS7NdPVvH54eHgF/+aP2d8A6xIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEL2Z/Q2M9uPrz5v/7dv39/W4itcnfj7HSzp4uhMXc7Y4xgSRnCyUM8QxN4jkBKFsHMeaTVzbt5L94tiliWvbVbJNHPs2cW2XSjaI40xZHK2fyNJxnDWLo5UTWTSOe8jiaM1Elovj3rI4Wi2RtT5buecyXq3346+yOVaby1yLrJAlNocyfrPIQCZvjkWmsKy5K2Tm5lDG/5o7omlxKOOJJg5qThzKeJZZ45oQhzJuMGVoo+NQxs3Gj25oHMp4ocEDHBeHMkqMHOOgOJRRaNgwR8ShjHJjRtoehzKaDBjsEp+tsKbeOKyNVt3jbYxDGQO0DtlphagrDmtjmL5R2xxELXFYG4M1DdzmIBIHUX0czilTdIzd5iASB5E4iIrjcMExUfnwbQ4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIFrlOaQsyOYgEgdRy38d+u6fTx0vy3/49vHv8tcsvuaQxVy1iVSeVpQxXe0hKItDGYsoPBAuSIlq4rA2llJ1OGwOInEQiYNIHEQ1cXS8PcfNqg6HzUFUFoflsYjCA1G5OfQxXe0haLnZx3ti423wqSxn4oKUqOVmn9/89eHPAV/l3nz+8r37S/SeVmTRrTWRrjhkMVJTIi3XHMoYrGngLkiJ6uOwNqboGLvNQVQch7UxUfnwbQ4icRCJg0gcRMVxDHjDn6R8+DYHUX0clscUHWO3OYha4rA8BmsauPs59rbl/RxHEumw/Z1gbM0FKZE4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYOo+Mk+P77+rH1BnuXt+8obMGwOInEQiYOoOI7acx7PUj58m4NIHET1cTizTNExdpuDqCUOy2OwpoF3bQ59DNM3aqcVosY4LI8BWofcuzn00ap7vO2nFX00GTDYEdcc+ig3ZqSDLkj1UWjYMEc/n8PdQC8x+Hds9J+yVsjNxo9uwvsc+rjBlKHNfOyTU8xTTPxdmv9MMIkk01fs/DguJHI0PYuLVeK4kMgiWVysFcfFfSayVBYXK8ZxcT+JLJjFxbpxPDprJcs28WiDOB6do5L1m3i0UxxHe4WyURBHu8ZxtGYomwZxdIY4ro3P5QQpXDtnHMnLozllBMl9xcGzuPucSBxE4iASB5E4iMRBJA4icRCJg0gcRL8AyyP8OdvmznwAAAAASUVORK5CYII="></head><body>
 
 <div id="brandIntro" role="dialog" aria-label="Bienvenue chez TOP SNACK" aria-modal="true">
   <div class="intro-content">
@@ -407,69 +407,6 @@ function fetchWait(){
 }
 fetchWait();
 
-
-// Public reviews stored in the shop system, visible to every visitor.
-let publicReviews=[];
-function drawReviews(){
- const box=document.getElementById("reviews");
- if(!box)return;
- box.innerHTML="";
- if(publicReviews.length){
-  const avg=publicReviews.reduce((a,r)=>a+r.rating,0)/publicReviews.length;
-  const head=document.createElement("div");
-  head.className="review";
-  head.innerHTML="<strong></strong><div class=stars></div>";
-  head.querySelector("strong").textContent=avg.toFixed(1)+" / 5 — "+publicReviews.length+" avis";
-  head.querySelector(".stars").textContent="★".repeat(Math.round(avg))+"☆".repeat(5-Math.round(avg));
-  box.appendChild(head);
- }
- publicReviews.forEach(r=>{
-  const d=document.createElement("div");
-  d.className="review";
-  d.innerHTML="<strong></strong><div class=stars></div><p></p>";
-  d.querySelector("strong").textContent=r.name;
-  d.querySelector(".stars").textContent="★".repeat(r.rating)+"☆".repeat(5-r.rating);
-  d.querySelector("p").textContent=r.comment;
-  box.appendChild(d);
- });
- const note=document.getElementById("reviewStorage");
- if(note)note.style.display="none";
-}
-function loadReviews(){
- if(!ORDER_ENDPOINT)return;
- const cb="tsrev"+Date.now();
- window[cb]=data=>{
-  delete window[cb];
-  if(data&&Array.isArray(data.reviews)){publicReviews=data.reviews;drawReviews();}
- };
- const script=document.createElement("script");
- script.src=ORDER_ENDPOINT+"?action=reviews&callback="+cb;
- script.onerror=()=>{delete window[cb];script.remove();};
- document.body.appendChild(script);
-}
-loadReviews();
-const reviewFormEl=document.getElementById("reviewForm");
-if(reviewFormEl){
- reviewFormEl.onsubmit=e=>{
-  e.preventDefault();
-  const review={
-   action:"review",
-   name:document.getElementById("reviewName").value.trim(),
-   rating:+document.getElementById("rating").value,
-   comment:document.getElementById("reviewText").value.trim()
-  };
-  if(!review.name||!review.comment)return;
-  publicReviews.unshift(review);
-  drawReviews();
-  e.target.reset();
-  if(ORDER_ENDPOINT){
-   fetch(ORDER_ENDPOINT,{method:"POST",mode:"no-cors",
-    headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify(review)}).then(()=>setTimeout(loadReviews,1500)).catch(()=>{});
-  }
- };
-}
-
 document.getElementById("send").onclick=()=>{if(!shopOpenNow()){alert(tx("orderClosed"));return;}let items=Object.values(cart);if(!items.length){alert(tx("empty"));return;}let name=document.getElementById("custName").value.trim(),phone=document.getElementById("custPhone").value.trim(),type=document.getElementById("orderType").value,address=document.getElementById("address").value.trim(),sauce=document.getElementById("sauce").value,note=document.getElementById("note").value.trim();if(!name||!phone){alert("Veuillez saisir votre nom et téléphone.");return;}if(type===document.getElementById("orderType").options[1].value&&!address){alert("Veuillez saisir l'adresse.");return;}let msg="🍔 TOP SNACK - COMMANDE\\n👤 "+name+"\\n📞 "+phone+"\\n📦 "+type+(type===document.getElementById("orderType").options[1].value?"\\n📍 "+address:"")+"\\n\\n";let total=0;items.forEach(i=>{let s=i.qty*i.price;total+=s;msg+=i.name+(i.variant?" — "+i.variant:"")+" × "+i.qty+" = "+fmt(s)+" €\\n";});msg+="\\nSauce: "+sauce+"\\n"+(note?"Note: "+note+"\\n":"")+"\\nTOTAL: "+fmt(total)+" €";let isDelivery=type===document.getElementById("orderType").options[1].value;if(isDelivery&&custLocation)msg+="\\n🗺️ https://www.google.com/maps/dir/?api=1&destination="+custLocation.lat+","+custLocation.lng;submitOrderToShop({name:name,phone:phone,type:isDelivery?"Livraison":"À emporter",address:isDelivery?address:"",location:isDelivery?custLocation:null,sauce:sauce,note:note,items:items.map(i=>({name:i.name+(i.variant?" — "+i.variant:""),qty:i.qty,price:i.price})),total:total,lang:lang});window.open("https://wa.me/32496969628?text="+encodeURIComponent(msg),"_blank");};
 document.getElementById("clear").onclick=()=>{cart={};render();renderCart();};
 document.getElementById("adminOpen").onclick=()=>{let p=prompt("Mot de passe administrateur");if(p==="TOPSNACK-Admin-7429!Evere"){document.getElementById("adminPanel").classList.remove("hidden");adminUpdate();}else if(p!==null)alert("Mot de passe incorrect");};
@@ -508,4 +445,4 @@ document.getElementById("toggleOrder").onclick=()=>{openOrders=!openOrders;local
 })();
 
 document.getElementById("addressWrap").classList.add("hidden");setLanguage("fr");render();
-</script><script src="tracking.js"></script></body></html>
+</script><script src="reviews.js"></script><script src="tracking.js"></script><script src="install.js"></script></body></html>
