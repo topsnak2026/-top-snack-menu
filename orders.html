@@ -84,11 +84,11 @@ function esc(t){return String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 
 function beep(){
   if(!audioCtx)return;
-  [880,880,1174].forEach((f,i)=>{
+  [880,1174,880,1174,880,1174].forEach((f,i)=>{
     const o=audioCtx.createOscillator(),g=audioCtx.createGain();
     o.frequency.value=f;o.connect(g);g.connect(audioCtx.destination);
     const t=audioCtx.currentTime+i*0.28;
-    g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.24);
+    g.gain.setValueAtTime(0.6,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.24);
     o.start(t);o.stop(t+0.25);
   });
 }
@@ -195,6 +195,7 @@ function poll(){
 $("startBtn").onclick=()=>{
   started=true;
   audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.resume)audioCtx.resume();
   beep();
   $("startBtn").textContent="✅ Actif — impression automatique";
   poll();
