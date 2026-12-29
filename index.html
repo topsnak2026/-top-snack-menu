@@ -407,6 +407,69 @@ function fetchWait(){
 }
 fetchWait();
 
+
+// Public reviews stored in the shop system, visible to every visitor.
+let publicReviews=[];
+function drawReviews(){
+ const box=document.getElementById("reviews");
+ if(!box)return;
+ box.innerHTML="";
+ if(publicReviews.length){
+  const avg=publicReviews.reduce((a,r)=>a+r.rating,0)/publicReviews.length;
+  const head=document.createElement("div");
+  head.className="review";
+  head.innerHTML="<strong></strong><div class=stars></div>";
+  head.querySelector("strong").textContent=avg.toFixed(1)+" / 5 — "+publicReviews.length+" avis";
+  head.querySelector(".stars").textContent="★".repeat(Math.round(avg))+"☆".repeat(5-Math.round(avg));
+  box.appendChild(head);
+ }
+ publicReviews.forEach(r=>{
+  const d=document.createElement("div");
+  d.className="review";
+  d.innerHTML="<strong></strong><div class=stars></div><p></p>";
+  d.querySelector("strong").textContent=r.name;
+  d.querySelector(".stars").textContent="★".repeat(r.rating)+"☆".repeat(5-r.rating);
+  d.querySelector("p").textContent=r.comment;
+  box.appendChild(d);
+ });
+ const note=document.getElementById("reviewStorage");
+ if(note)note.style.display="none";
+}
+function loadReviews(){
+ if(!ORDER_ENDPOINT)return;
+ const cb="tsrev"+Date.now();
+ window[cb]=data=>{
+  delete window[cb];
+  if(data&&Array.isArray(data.reviews)){publicReviews=data.reviews;drawReviews();}
+ };
+ const script=document.createElement("script");
+ script.src=ORDER_ENDPOINT+"?action=reviews&callback="+cb;
+ script.onerror=()=>{delete window[cb];script.remove();};
+ document.body.appendChild(script);
+}
+loadReviews();
+const reviewFormEl=document.getElementById("reviewForm");
+if(reviewFormEl){
+ reviewFormEl.onsubmit=e=>{
+  e.preventDefault();
+  const review={
+   action:"review",
+   name:document.getElementById("reviewName").value.trim(),
+   rating:+document.getElementById("rating").value,
+   comment:document.getElementById("reviewText").value.trim()
+  };
+  if(!review.name||!review.comment)return;
+  publicReviews.unshift(review);
+  drawReviews();
+  e.target.reset();
+  if(ORDER_ENDPOINT){
+   fetch(ORDER_ENDPOINT,{method:"POST",mode:"no-cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(review)}).then(()=>setTimeout(loadReviews,1500)).catch(()=>{});
+  }
+ };
+}
+
 document.getElementById("send").onclick=()=>{if(!shopOpenNow()){alert(tx("orderClosed"));return;}let items=Object.values(cart);if(!items.length){alert(tx("empty"));return;}let name=document.getElementById("custName").value.trim(),phone=document.getElementById("custPhone").value.trim(),type=document.getElementById("orderType").value,address=document.getElementById("address").value.trim(),sauce=document.getElementById("sauce").value,note=document.getElementById("note").value.trim();if(!name||!phone){alert("Veuillez saisir votre nom et téléphone.");return;}if(type===document.getElementById("orderType").options[1].value&&!address){alert("Veuillez saisir l'adresse.");return;}let msg="🍔 TOP SNACK - COMMANDE\\n👤 "+name+"\\n📞 "+phone+"\\n📦 "+type+(type===document.getElementById("orderType").options[1].value?"\\n📍 "+address:"")+"\\n\\n";let total=0;items.forEach(i=>{let s=i.qty*i.price;total+=s;msg+=i.name+(i.variant?" — "+i.variant:"")+" × "+i.qty+" = "+fmt(s)+" €\\n";});msg+="\\nSauce: "+sauce+"\\n"+(note?"Note: "+note+"\\n":"")+"\\nTOTAL: "+fmt(total)+" €";let isDelivery=type===document.getElementById("orderType").options[1].value;if(isDelivery&&custLocation)msg+="\\n🗺️ https://www.google.com/maps/dir/?api=1&destination="+custLocation.lat+","+custLocation.lng;submitOrderToShop({name:name,phone:phone,type:isDelivery?"Livraison":"À emporter",address:isDelivery?address:"",location:isDelivery?custLocation:null,sauce:sauce,note:note,items:items.map(i=>({name:i.name+(i.variant?" — "+i.variant:""),qty:i.qty,price:i.price})),total:total,lang:lang});window.open("https://wa.me/32496969628?text="+encodeURIComponent(msg),"_blank");};
 document.getElementById("clear").onclick=()=>{cart={};render();renderCart();};
 document.getElementById("adminOpen").onclick=()=>{let p=prompt("Mot de passe administrateur");if(p==="TOPSNACK-Admin-7429!Evere"){document.getElementById("adminPanel").classList.remove("hidden");adminUpdate();}else if(p!==null)alert("Mot de passe incorrect");};
