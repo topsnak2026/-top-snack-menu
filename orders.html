@@ -55,6 +55,8 @@
     <input id="keyInput" placeholder="Clé du magasin">
     <button id="saveSetup">Enregistrer</button>
   </div>
+  <div style="margin-bottom:14px">⏱️ Temps de préparation annoncé aux clients :
+    <span id="waitBtns"></span> <b id="waitNow" style="color:#ffd21f"></b></div>
   <div id="status">En attente de démarrage…</div>
   <div id="orders"></div>
 </div>
@@ -220,6 +222,20 @@ $("saveSetup").onclick=()=>{
 
 poll();
 setInterval(poll,4000);
+// Preparation wait-time buttons (shown to customers on the website).
+[15,20,30,45,60].forEach(m=>{
+  const b=document.createElement("button");
+  b.className="secondary"; b.textContent=m+" min"; b.style.cssText="padding:9px 13px;font-size:15px;margin:2px";
+  b.onclick=()=>{
+    if(!endpoint||!shopKey){alert("Réglez d'abord le système (Réglages).");return;}
+    const cb="tswait"+Date.now();
+    window[cb]=d=>{delete window[cb];if(d&&d.waitMinutes)$("waitNow").textContent="→ "+d.waitMinutes+" min";};
+    const sc=document.createElement("script");
+    sc.src=endpoint+"?action=setwait&minutes="+m+"&key="+encodeURIComponent(shopKey)+"&callback="+cb;
+    document.body.appendChild(sc);
+  };
+  $("waitBtns").appendChild(b);
+});
 </script>
 </body>
 </html>
