@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOP SNACK — Suivi de commande</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff}
+.wrap{max-width:640px;margin:auto;padding:18px}
+h1{color:#ffd400;font-size:24px}
+.step{display:flex;gap:12px;align-items:center;padding:12px;margin:8px 0;border:1px solid #444;border-radius:14px;opacity:.45}
+.step.on{opacity:1;border-color:#ffd400;background:#222}
+.dot{font-size:26px}
+#map{height:340px;border-radius:16px;margin-top:14px;display:none}
+.note{color:#bbb}
+</style></head><body><div class="wrap">
+<h1>🍔 TOP SNACK — Suivi de votre commande</h1>
+<div class="step" id="s-received"><span class="dot">📦</span><b>Commande reçue</b></div>
+<div class="step" id="s-preparing"><span class="dot">👨‍🍳</span><b>En préparation</b></div>
+<div class="step" id="s-onway"><span class="dot">🛵</span><b>Le livreur est en route</b></div>
+<div class="step" id="s-delivered"><span class="dot">✅</span><b>Livrée — bon appétit !</b></div>
+<div id="map"></div>
+<p class="note" id="note">Mise à jour automatique…</p>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const ENDPOINT="https://script.google.com/macros/s/AKfycbxsxrufII2vkojp3DBVAYqfEtnD3zKaoUZFu6GeNc-9M0b5zA34QCeHYtPT44o3Btv5Ww/exec";
+const code=new URLSearchParams(location.search).get("code")||"";
+const order=["received","preparing","onway","delivered"];
+let map=null,marker=null;
+function show(status,driver){
+  const idx=Math.max(0,order.indexOf(status));
+  order.forEach((s,i)=>document.getElementById("s-"+s).classList.toggle("on",i<=idx));
+  if(driver&&driver.lat){
+    const el=document.getElementById("map");el.style.display="block";
+    if(!map){map=L.map("map").setView([driver.lat,driver.lng],15);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
+      marker=L.marker([driver.lat,driver.lng]).addTo(map).bindPopup("🛵 Livreur TOP SNACK");}
+    else{marker.setLatLng([driver.lat,driver.lng]);map.panTo([driver.lat,driver.lng]);}
+    document.getElementById("note").textContent="🛵 Position du livreur en direct";
+  }
+}
+function poll(){
+  const cb="tst"+Date.now();
+  window[cb]=d=>{delete window[cb];if(d)show(d.status,d.driver);};
+  const s=document.createElement("script");
+  s.src=ENDPOINT+"?action=track&code="+encodeURIComponent(code)+"&callback="+cb;
+  s.onerror=()=>{delete window[cb];s.remove();};
+  document.body.appendChild(s);
+}
+poll();setInterval(poll,6000);
+</script></body></html>
