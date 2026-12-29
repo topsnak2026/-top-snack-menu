@@ -67,6 +67,14 @@ let endpoint=params.get("endpoint")||localStorage.getItem("tsEndpoint")||"";
 let shopKey=params.get("key")||localStorage.getItem("tsKey")||"";
 if(params.get("endpoint"))localStorage.setItem("tsEndpoint",endpoint);
 if(params.get("key"))localStorage.setItem("tsKey",shopKey);
+// Auto-discover the backend address from the public menu page, so the shop
+// PC only needs the short orders.html address plus the shop key once.
+if(!endpoint){
+  fetch("index.html").then(r=>r.text()).then(html=>{
+    const m=html.match(/ORDER_ENDPOINT="([^"]+)"/);
+    if(m){endpoint=m[1];localStorage.setItem("tsEndpoint",endpoint);poll();}
+  }).catch(()=>{});
+}
 
 let started=false, audioCtx=null, printing=false;
 const seen=new Set(), queue=[], history=[];
