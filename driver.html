@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOP SNACK — Livreur</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;text-align:center}
+.wrap{max-width:520px;margin:auto;padding:24px}
+h1{color:#ffd400}
+button{display:block;width:100%;padding:20px;margin:14px 0;font-size:20px;font-weight:bold;border:0;border-radius:16px}
+#start{background:#ffd400;color:#111}
+#done{background:#35c979;color:#fff}
+#status{color:#bbb;font-size:18px}
+</style></head><body><div class="wrap">
+<h1>🛵 TOP SNACK — Livreur</h1>
+<p>Appuyez sur Démarrer au départ du magasin. Gardez cette page ouverte pendant la livraison.</p>
+<button id="start">▶️ Démarrer la livraison</button>
+<button id="done">✅ Commande livrée</button>
+<p id="status">En attente…</p>
+</div><script>
+const ENDPOINT="https://script.google.com/macros/s/AKfycbxsxrufII2vkojp3DBVAYqfEtnD3zKaoUZFu6GeNc-9M0b5zA34QCeHYtPT44o3Btv5Ww/exec";
+const q=new URLSearchParams(location.search);
+const code=q.get("code")||"",key=q.get("key")||"";
+let watchId=null,last=0;
+function send(lat,lng,status){
+  fetch(ENDPOINT,{method:"POST",mode:"no-cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({action:"driver",code:code,key:key,lat:lat,lng:lng,status:status})}).catch(()=>{});
+}
+document.getElementById("start").onclick=()=>{
+  if(!navigator.geolocation){document.getElementById("status").textContent="GPS non disponible";return;}
+  document.getElementById("status").textContent="🛵 Position partagée en direct…";
+  watchId=navigator.geolocation.watchPosition(pos=>{
+    const now=Date.now();if(now-last<5000)return;last=now;
+    send(pos.coords.latitude,pos.coords.longitude,"onway");
+  },()=>{document.getElementById("status").textContent="⚠️ Autorisez la localisation";},
+  {enableHighAccuracy:true,maximumAge:3000});
+};
+document.getElementById("done").onclick=()=>{
+  if(watchId!==null)navigator.geolocation.clearWatch(watchId);
+  send(null,null,"delivered");
+  document.getElementById("status").textContent="✅ Livrée. Merci !";
+};
+</script></body></html>
