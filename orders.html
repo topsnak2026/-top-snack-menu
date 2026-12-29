@@ -161,9 +161,28 @@ function renderHistory(){
       <div class="meta">${esc(o.name)} · ${esc(o.phone)}${o.address?" · "+esc(o.address):""}<br>
       ${(o.items||[]).map(x=>esc(x.qty)+"x "+esc(x.name)).join(", ")}</div>
       <button data-reprint="${i}">🖨️ Réimprimer</button>
+      ${o.track?`<button data-status="preparing" data-code="${esc(o.track)}">👨‍🍳 En préparation</button>
+      <button data-status="onway" data-code="${esc(o.track)}">🛵 En route</button>
+      <button data-status="delivered" data-code="${esc(o.track)}">✅ Livrée</button>
+      <button data-driver="${esc(o.track)}">📱 Lien livreur</button>`:""}
     </div>`).join("");
   document.querySelectorAll("[data-reprint]").forEach(b=>{
     b.onclick=()=>printOrder(history[Number(b.dataset.reprint)],()=>{});
+  });
+  document.querySelectorAll("[data-status]").forEach(b=>{
+    b.onclick=()=>{
+      const cb="tss"+Date.now();
+      const script=document.createElement("script");
+      window[cb]=()=>{delete window[cb];script.remove();b.textContent="✔️ "+b.textContent;};
+      script.src=endpoint+"?action=setstatus&key="+encodeURIComponent(shopKey)+"&code="+encodeURIComponent(b.dataset.code)+"&status="+b.dataset.status+"&callback="+cb;
+      document.body.appendChild(script);
+    };
+  });
+  document.querySelectorAll("[data-driver]").forEach(b=>{
+    b.onclick=()=>{
+      const link=location.origin+location.pathname.replace("orders.html","driver.html")+"?code="+encodeURIComponent(b.dataset.driver)+"&key="+encodeURIComponent(shopKey);
+      prompt("Envoyez ce lien au livreur :",link);
+    };
   });
 }
 
