@@ -26,7 +26,7 @@
   @media print{
     body{background:#fff;padding:0}
     #app{display:none!important}
-    #receipt{display:block;width:68mm;margin:0 auto;color:#000;
+    #receipt{display:block;width:64mm;margin:0 auto;color:#000;
              font-family:"Courier New",monospace;font-size:12pt;line-height:1.35}
     #receipt .title{text-align:center;font-family:Arial,sans-serif;font-weight:900;font-size:24pt}
     #receipt .center{text-align:center}
@@ -34,7 +34,9 @@
     #receipt .big{text-align:center;font-weight:900;font-size:18pt}
     #receipt .banner{background:#000;color:#fff;text-align:center;font-weight:900;
                      font-size:16pt;padding:5px 0;margin:8px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    #receipt .row{display:flex;justify-content:space-between;font-weight:700}
+    #receipt .row{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+    #receipt .row span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+    #receipt .row span:last-child{white-space:nowrap;text-align:right}
     #receipt .total{display:flex;justify-content:space-between;font-weight:900;font-size:20pt}
     #receipt #qr{display:flex;justify-content:center;margin:10px 0}
     @page{size:80mm auto;margin:0}
