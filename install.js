@@ -15,7 +15,7 @@ if ("serviceWorker" in navigator) {
   let deferred = null;
   const btn = document.createElement("button");
   btn.textContent = "📱 Installer l'app TOP SNACK";
-  btn.style.cssText = "display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;background:#ffd400;color:#111;font-weight:bold;font-size:17px;padding:15px;border:0;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.6)";
+  btn.style.cssText = "display:none;position:fixed;left:12px;right:12px;bottom:84px;z-index:9998;background:#ffd400;color:#111;font-weight:bold;font-size:17px;padding:15px;border:0;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.6)";
   document.body.appendChild(btn);
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault();
