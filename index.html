@@ -67,7 +67,7 @@ main{max-width:920px}
 .controls button{width:42px;height:42px;border-radius:50%;font-size:24px;line-height:1}
 .controls button:first-child{background:#2c2c2c;color:#fff}
 .qty{min-width:24px;font-weight:900;font-size:17px}
-.cartbtn{border-radius:16px;box-shadow:0 8px 24px #0009}
+.cartbtn{border-radius:16px;box-shadow:0 8px 24px #0009;z-index:10000!important}
 @media(max-width:560px){
  main{padding:12px}
  .product{grid-template-columns:92px minmax(0,1fr) auto;gap:10px;padding:8px;border-radius:15px}
@@ -445,4 +445,4 @@ document.getElementById("toggleOrder").onclick=()=>{openOrders=!openOrders;local
 })();
 
 document.getElementById("addressWrap").classList.add("hidden");setLanguage("fr");render();
-</script><script src="reviews.js"></script><script src="tracking.js"></script><script src="install.js?v=2"></script></body></html>
+</script><script src="reviews.js"></script><script src="tracking.js"></script><script src="install.js?v=3"></script></body></html>
