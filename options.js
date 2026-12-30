@@ -1,5 +1,5 @@
 const SALADS=["Laitue","Oignon","Tomate","Salade mixte","Chou blanc","Carotte","Maïs","Fromage blanc","Cheddar","Olives","Piments au vinaigre","Oignons frits"];
-const SAUCES=["Andalouse","Samurai","Pitta","Ketchup","Brazil","Pili Pili","Mayonnaise","Curry Ketchup","Americaine Chef","Cocktail","Tartar","Barbecue"];
+const SAUCES=["Andalouse","Samurai","Pitta","Ketchup","Brazil","Pili Pili","Mayonnaise","Curry Ketchup","Americaine Chef","Cocktail","Tartar","Barbecue","Bolognaise"];
 const saladChoice={},sauceChoice={};
 function syncVariant(idx,bread,salads,sauces){
  sauces=sauces||sauceChoice[idx]||[];
