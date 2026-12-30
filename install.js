@@ -23,7 +23,8 @@ if ("serviceWorker" in navigator) {
     btn.style.display = "block";
   });
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  if (isIOS) btn.style.display = "block";
+  const isAndroid = /android/i.test(navigator.userAgent);
+  if (isIOS || isAndroid) btn.style.display = "block";
   btn.onclick = async () => {
     if (deferred) {
       deferred.prompt();
@@ -32,6 +33,8 @@ if ("serviceWorker" in navigator) {
       btn.style.display = "none";
     } else if (isIOS) {
       alert("Pour installer l'app : touchez Partager ⬆️ puis « Sur l'écran d'accueil ».");
+    } else if (isAndroid) {
+      alert("Pour installer l'app : touchez le menu ⋮ du navigateur puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».");
     }
   };
 })();
