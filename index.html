@@ -304,11 +304,21 @@ document.getElementById("locBtn").onclick=()=>{
  navigator.geolocation.getCurrentPosition(
   pos=>{custLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};
         st.textContent=locText(2);
-        document.getElementById("locBtn").textContent=locText(2);},
+        document.getElementById("locBtn").textContent=locText(2);
+        fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+custLocation.lat+"&lon="+custLocation.lng)
+         .then(r=>r.json()).then(d=>{let a=d.address||{};
+          let txt=[(a.road||"")+" "+(a.house_number||""),a.postcode||"",a.city||a.town||a.village||""].join(" ").replace(/\s+/g," ").trim();
+          let inp=document.getElementById("address");
+          if(txt&&inp&&!inp.value.trim())inp.value=txt;
+         }).catch(()=>{});},
   ()=>{custLocation=null;st.textContent=locText(3);},
   {enableHighAccuracy:true,timeout:15000}
  );
 };
+document.getElementById("orderType").addEventListener("change",()=>{
+ let sel=document.getElementById("orderType");
+ if(sel.value===sel.options[1].value&&!custLocation)document.getElementById("locBtn").click();
+});
 function submitOrderToShop(order){
  if(!ORDER_ENDPOINT)return;
  try{
