@@ -1,45 +1,45 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>TOP SNACK — Gestion</title>
+<title>تاپ اسنک — مدیریت</title>
 <style>
-body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif;padding:20px}
+body{margin:0;background:#111;color:#fff;font-family:Tahoma,Arial,sans-serif;padding:20px}
 h1{color:#ffd21f;text-align:center}
 .card{background:#1d1d1d;border:2px solid #ffd21f;border-radius:16px;padding:18px;margin:16px auto;max-width:560px}
-button{display:block;width:100%;margin:10px 0;padding:16px;font-size:18px;font-weight:900;border:0;border-radius:12px;cursor:pointer}
+button{display:block;width:100%;margin:10px 0;padding:16px;font-size:18px;font-weight:900;border:0;border-radius:12px;cursor:pointer;font-family:inherit}
 .open{background:#35c979;color:#062b18}.close{background:#ff7b72;color:#3d0a06}
 .wait{background:#ffd21f;color:#111}
 .row{display:flex;gap:8px}.row button{flex:1}
 a.btn{display:block;text-align:center;background:#ffd21f;color:#111;text-decoration:none;font-weight:900;padding:16px;border-radius:12px;margin:10px 0;font-size:18px}
-input{width:100%;box-sizing:border-box;padding:14px;font-size:16px;border-radius:10px;border:1px solid #555;background:#000;color:#fff}
+input{width:100%;box-sizing:border-box;padding:14px;font-size:16px;border-radius:10px;border:1px solid #555;background:#000;color:#fff;font-family:inherit}
 #status{text-align:center;font-size:18px;font-weight:800;min-height:26px}
 .small{color:#bbb;font-size:14px;text-align:center}
 </style>
 </head>
 <body>
-<h1>⚙️ TOP SNACK — Gestion</h1>
+<h1>⚙️ تاپ اسنک — مدیریت</h1>
 <div class="card">
-  <p id="status">Chargement…</p>
-  <button class="open" id="btnOpen">🟢 Ouvrir les commandes</button>
-  <button class="close" id="btnClose">🔴 Fermer les commandes</button>
-  <p class="small">Le site reste aussi fermé automatiquement en dehors de 11h00–23h00.</p>
+  <p id="status">در حال بارگذاری…</p>
+  <button class="open" id="btnOpen">🟢 باز کردن سفارش‌ها</button>
+  <button class="close" id="btnClose">🔴 بستن سفارش‌ها</button>
+  <p class="small">سایت خارج از ساعت ۱۱ تا ۲۳ هم به‌صورت خودکار بسته می‌ماند.</p>
 </div>
 <div class="card">
-  <h3 style="color:#ffd21f;margin-top:0">⏱️ Temps de préparation annoncé</h3>
+  <h3 style="color:#ffd21f;margin-top:0">⏱️ زمان آماده‌سازی اعلام‌شده به مشتری</h3>
   <div class="row" id="waitBtns"></div>
 </div>
 <div class="card">
-  <a class="btn" href="orders.html">🧾 Page des commandes (impression)</a>
-  <a class="btn" href="./">🌐 Voir le site clients</a>
+  <a class="btn" href="orders.html">🧾 صفحه سفارش‌ها (چاپ فیش)</a>
+  <a class="btn" href="./">🌐 مشاهده سایت مشتری‌ها</a>
 </div>
 <div class="card">
-  <h3 style="color:#ffd21f;margin-top:0">🔑 Clé du magasin</h3>
-  <input id="keyInput" type="password" placeholder="Clé du magasin">
-  <button class="wait" id="btnKey">Enregistrer la clé</button>
-  <p class="small">La clé reste uniquement sur cet appareil.</p>
+  <h3 style="color:#ffd21f;margin-top:0">🔑 کلید مغازه</h3>
+  <input id="keyInput" type="password" placeholder="کلید مغازه">
+  <button class="wait" id="btnKey">ذخیره کلید</button>
+  <p class="small">کلید فقط روی همین دستگاه می‌ماند.</p>
 </div>
 <script>
 const ENDPOINT="https://script.google.com/macros/s/AKfycbxsxrufII2vkojp3DBVAYqfEtnD3zKaoUZFu6GeNc-9M0b5zA34QCeHYtPT44o3Btv5Ww/exec";
@@ -56,29 +56,29 @@ function call(params,cb){
 }
 function refresh(){
   call("action=settings",d=>{
-    if(!d){$("status").textContent="⚠️ Système injoignable";return;}
+    if(!d){$("status").textContent="⚠️ سیستم در دسترس نیست";return;}
     const open=d.ordersOpen!==false;
-    $("status").textContent=(open?"🟢 Commandes ouvertes":"🔴 Commandes fermées")+" — attente "+(d.waitMinutes||20)+" min";
+    $("status").textContent=(open?"🟢 سفارش‌ها باز است":"🔴 سفارش‌ها بسته است")+" — زمان آماده‌سازی "+(d.waitMinutes||20)+" دقیقه";
   });
 }
-function needKey(){if(!shopKey){alert("Entrez d'abord la clé du magasin en bas de la page.");return true;}return false;}
+function needKey(){if(!shopKey){alert("اول کلید مغازه را پایین صفحه وارد کن.");return true;}return false;}
 function setOpen(open){
   if(needKey())return;
   call("action=setopen&open="+open+"&key="+encodeURIComponent(shopKey),d=>{
     if(d&&d.ok){refresh();}
-    else alert("Pas encore actif : le système doit être mis à jour (voir avec Muse).");
+    else alert("هنوز فعال نشده؛ سیستم باید به‌روز شود (با رفیق هماهنگ کن).");
   });
 }
 $("btnOpen").onclick=()=>setOpen(true);
 $("btnClose").onclick=()=>setOpen(false);
 [15,20,30,45,60].forEach(m=>{
-  const b=document.createElement("button");b.className="wait";b.textContent=m+" min";
+  const b=document.createElement("button");b.className="wait";b.textContent=m+" دقیقه";
   b.onclick=()=>{if(needKey())return;
     call("action=setwait&minutes="+m+"&key="+encodeURIComponent(shopKey),d=>{
-      if(d&&d.ok)refresh();else alert("Erreur : vérifiez la clé du magasin.");});};
+      if(d&&d.ok)refresh();else alert("خطا: کلید مغازه را بررسی کن.");});};
   $("waitBtns").appendChild(b);
 });
-$("btnKey").onclick=()=>{shopKey=$("keyInput").value.trim();localStorage.setItem("tsKey",shopKey);alert("Clé enregistrée ✅");refresh();};
+$("btnKey").onclick=()=>{shopKey=$("keyInput").value.trim();localStorage.setItem("tsKey",shopKey);alert("کلید ذخیره شد ✅");refresh();};
 refresh();
 </script>
 </body>
