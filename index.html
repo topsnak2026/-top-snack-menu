@@ -110,8 +110,8 @@ main{max-width:920px}
 
 <script>setTimeout(()=>{var i=document.getElementById("brandIntro");if(i){i.classList.add("intro-out");setTimeout(()=>i.remove(),850);document.body.style.overflow="";}},4500);</script><header><nav class="lang-pills" aria-label="Language"><button type="button" class="language-option active" data-lang="fr" aria-label="Français" title="Français">FR</button><button type="button" class="language-option" data-lang="nl" aria-label="Nederlands" title="Nederlands">NL</button><button type="button" class="language-option" data-lang="en" aria-label="English" title="English">EN</button><button type="button" class="language-option" data-lang="tr" aria-label="Türkçe" title="Türkçe">TR</button><button type="button" class="language-option" data-lang="km" aria-label="Kurdî (Kurmancî)" title="Kurdî (Kurmancî)">KU</button><button type="button" class="language-option" data-lang="ar" aria-label="العربية" title="العربية">عربي</button><button type="button" class="language-option" data-lang="fa" aria-label="فارسی" title="فارسی">فارسی</button></nav><div class="halal-seal" role="img" aria-label="100% HALAL - حلال"><span class="hs-ar" lang="ar">حلال</span><span class="hs-en">100% HALAL</span><span class="hs-check" aria-hidden="true">✓</span></div><div class="logo"><span style="letter-spacing:3px">TOP <span style="color:#fff">SNACK</span></span><div style="font-size:12px;letter-spacing:4px;color:#fff;margin-top:5px">FAST • FRESH • DELICIOUS</div></div><p>Rue Godfroid Kurth 109 — 1140 Evere</p><p>📞 +32 496 96 96 28</p><div id="openBadge" style="display:inline-block;margin-top:6px;padding:8px 16px;border-radius:999px;font-weight:900;font-size:15px;border:2px solid #35c979;background:#123d24;color:#7ee787">🟢 Ouvert jusqu'à 23h00</div></header>
 <main>
-<div style="max-width:520px;margin:auto"><img id="newYearCard" src="assets/new-year-2027.svg" alt="Bonne année 2027" style="width:100%;border:3px solid #ffd400"></div>
-<div class="notice" id="welcome">Bienvenue chez TOP SNACK !</div><div class="clock" id="clock"></div><section class="newyear-box" aria-label="Compte à rebours du Nouvel An"><div class="newyear-title">🎆 NOUVEL AN 2027 🎆</div><div class="newyear-subtitle">Compte à rebours jusqu’au 1er janvier 2027</div><div class="countdown" id="newYearCountdown"><div class="countdown-unit"><span class="countdown-number" id="nyDays">00</span><span class="countdown-label">JOURS</span></div><div class="countdown-unit"><span class="countdown-number" id="nyHours">00</span><span class="countdown-label">HEURES</span></div><div class="countdown-unit"><span class="countdown-number" id="nyMinutes">00</span><span class="countdown-label">MINUTES</span></div><div class="countdown-unit"><span class="countdown-number" id="nySeconds">00</span><span class="countdown-label">SECONDES</span></div></div></section>
+<div style="max-width:520px;margin:auto"><img id="newYearCard" src="assets/new-year-open-today.svg" alt="Bonne année 2027 — TOP SNACK Evere ouvert aujourd'hui 1er janvier de 11h00 à 23h00" style="width:100%;border:3px solid #ffd400"></div>
+<div class="notice" id="welcome">Bienvenue chez TOP SNACK !</div><div class="clock" id="clock"></div>
 <h2 id="menuHeading">📋 Notre menu</h2>
 
 <input id="search" class="search" placeholder="🔎 Rechercher..." autocomplete="off">
@@ -238,25 +238,7 @@ const languageMeta={fr:["🇫🇷","Français"],nl:["🇳🇱","Nederlands"],en:
 let lang="fr",active=-1,cart={},openOrders=true;
 const fmt=n=>Number(n).toFixed(2).replace(".",",");const tx=k=>(tr[lang]||tr.fr)[k]||k;
 function clock(){document.getElementById("clock").textContent=new Date().toLocaleString(lang==="fa"?"fa-IR":lang==="ar"?"ar":lang==="tr"?"tr-TR":lang==="nl"?"nl-BE":lang==="en"?"en-GB":"fr-BE",{weekday:"long",hour:"2-digit",minute:"2-digit",second:"2-digit"});}setInterval(clock,1000);clock();
-// Compte à rebours jusqu'au Nouvel An 2027 (heure locale du visiteur).
-function updateNewYearCountdown(){
- const target=new Date(2027,0,1,0,0,0,0);
- const remaining=Math.max(0,target.getTime()-Date.now());
- const totalSeconds=Math.floor(remaining/1000);
- const days=Math.floor(totalSeconds/86400);
- const hours=Math.floor((totalSeconds%86400)/3600);
- const minutes=Math.floor((totalSeconds%3600)/60);
- const seconds=totalSeconds%60;
- document.getElementById("nyDays").textContent=String(days).padStart(2,"0");
- document.getElementById("nyHours").textContent=String(hours).padStart(2,"0");
- document.getElementById("nyMinutes").textContent=String(minutes).padStart(2,"0");
- document.getElementById("nySeconds").textContent=String(seconds).padStart(2,"0");
- if(remaining===0){
-  document.querySelector(".newyear-title").textContent="🎉 BONNE ANNÉE 2027 ! 🎉";
-  document.querySelector(".newyear-subtitle").textContent="Meilleurs vœux de TOP SNACK";
- }
-}
-updateNewYearCountdown();setInterval(updateNewYearCountdown,1000);
+
 
 function setLanguage(next){lang=next;const meta=languageMeta[lang];document.querySelectorAll(".lang-pills button").forEach(b=>b.classList.toggle("active",b.dataset.lang===lang));document.documentElement.lang=lang==="km"?"ku":lang;document.documentElement.dir=(lang==="fa"||lang==="ar")?"rtl":"ltr";render();clock();if(typeof refreshLocBtn==="function")refreshLocBtn();if(typeof updateOpenBadge==="function")updateOpenBadge();if(typeof showVisitBadge==="function")showVisitBadge();if(typeof showWaitBadge==="function")showWaitBadge();}
 document.querySelectorAll(".language-option").forEach(b=>b.onclick=()=>setLanguage(b.dataset.lang));
